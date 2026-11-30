@@ -17,3 +17,19 @@ naif 8 tous
 naif 1001
 naif
 inconnu 8
+
+# Étape 3 : chercher un placement
+naif 1
+naif 2
+naif 3
+naif 4
+naif 8
+
+# Étape 3 : compter tous les placements (option tout)
+naif 1 tout
+naif 2 tout
+naif 3 tout
+naif 4 tout
+naif 5 tout
+naif 6 tout
+naif 8 tout

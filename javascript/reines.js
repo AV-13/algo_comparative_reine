@@ -1,28 +1,93 @@
 /*
  * reines.js - Placement de caméras (problème des N reines) - V0
  *
- * Étape 1 de la roadmap : "le programme vide qui dit non".
- * Pas encore d'algorithme. Le programme lit ses arguments et refuse
- * les mauvais. C'est le même programme que c/reines.c, écrit en JavaScript.
+ * On pose N caméras sur un parking de N x N places, une par ligne.
+ * Deux caméras ne doivent jamais être sur la même colonne ni sur la même
+ * diagonale. Cette V0 contient une seule approche : le backtracking naïf
+ * (fiche E1 du sujet). C'est le même programme que c/reines.c.
  *
  * Utilisation :
- *     node javascript/reines.js naif <N>          (plus tard : cherche un placement)
- *     node javascript/reines.js naif <N> tout     (plus tard : compte tous les placements)
+ *     node javascript/reines.js naif <N>          cherche un placement
+ *     node javascript/reines.js naif <N> tout     compte tous les placements
+ *
+ * Ce que le programme affiche :
+ *     SOLUTION 1 3 0 2     la colonne de la caméra de chaque ligne
+ *     AUCUNE_SOLUTION      s'il n'existe aucun placement
+ *     SOLUTIONS 92         avec l'option tout : le nombre de placements
+ *     NOEUDS 8             le nombre de caméras posées pendant la recherche
+ *     TEMPS_MS 0.002       le temps de l'algorithme (sur la sortie d'erreur)
  */
 
 "use strict";
 
-// Plus grand N accepté.
+// Plus grand N accepté (le même qu'en C).
 const N_MAX = 1000;
 
-let n;                  // taille du parking : N lignes et N colonnes
-let modeTout = false;   // true si l'option "tout" est présente
+// Les variables ci-dessous sont visibles par toutes les fonctions du fichier.
+let n;                      // taille du parking : N lignes et N colonnes
+const colonneDe = [];       // colonneDe[2] = 5 : la caméra de la ligne 2 est en colonne 5
+let noeuds = 0;             // nombre de caméras posées pendant la recherche
+let nombreSolutions = 0;    // nombre de placements complets (option tout)
+let modeTout = false;       // true si l'option "tout" est présente
+let trouve = false;         // passe à true quand un placement complet est trouvé
 
 // Affiche "ERREUR ..." sur la sortie d'erreur et arrête le programme avec le code 1.
 // (En C, cette fonction est fournie par le kit.)
 function erreur(message) {
     console.error("ERREUR " + message);
     process.exit(1);
+}
+
+// ATTAQUEE (fiche E1).
+// Renvoie true si la case (ligne, colonne) est attaquée par une caméra déjà
+// posée sur une ligne au-dessus, et false si la case est libre.
+function attaquee(ligne, colonne) {
+    // On regarde les caméras déjà posées : celles des lignes 0 à ligne - 1.
+    for (let l = 0; l < ligne; l++) {
+        const c = colonneDe[l];
+
+        // Même colonne.
+        if (c === colonne) {
+            return true;
+        }
+        // Même diagonale : on s'est décalé d'autant de colonnes que de lignes.
+        // Math.abs enlève le signe : Math.abs(-2) vaut 2.
+        if (Math.abs(c - colonne) === ligne - l) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// PLACER (fiche E1).
+// Pose une caméra sur la ligne donnée, puis s'appelle elle-même pour la
+// ligne suivante. Quand plus aucune colonne ne convient, la fonction se
+// termine : la ligne du dessus essaie alors sa colonne suivante.
+// C'est le retour arrière (backtracking).
+function placer(ligne) {
+    // On a dépassé la dernière ligne : les N caméras sont posées.
+    if (ligne === n) {
+        if (modeTout) {
+            nombreSolutions++;
+        } else {
+            trouve = true;
+        }
+        return;
+    }
+
+    // On essaie les colonnes de gauche à droite, comme le demande le sujet.
+    for (let colonne = 0; colonne < n; colonne++) {
+        if (!attaquee(ligne, colonne)) {
+            colonneDe[ligne] = colonne;   // on pose la caméra
+            noeuds++;
+            placer(ligne + 1);            // on passe à la ligne suivante
+
+            // On cherchait un seul placement et on l'a : on arrête tout.
+            if (trouve) {
+                return;
+            }
+        }
+    }
 }
 
 // Transforme le texte tapé par l'utilisateur en nombre entier.
@@ -57,6 +122,8 @@ function lireN(texte) {
     return valeur;
 }
 
+// ---- 1. Lire les arguments ----
+
 // process.argv contient "node", le chemin du fichier, puis nos arguments.
 // On enlève les deux premiers. Pour "node reines.js naif 8 tout" :
 //     args[0] = "naif", args[1] = "8", args[2] = "tout"
@@ -81,4 +148,26 @@ if (args.length === 3) {
     modeTout = true;
 }
 
-// Les arguments sont bons. L'algorithme arrive à l'étape 3.
+// ---- 2. Lancer l'algorithme, en le chronométrant ----
+
+// Le chronomètre n'entoure que l'algorithme : ni la lecture des
+// arguments, ni l'affichage. performance.now() donne l'heure en millisecondes.
+const debut = performance.now();
+placer(0);
+const duree = performance.now() - debut;
+
+// ---- 3. Afficher le résultat ----
+
+if (modeTout) {
+    console.log("SOLUTIONS " + nombreSolutions);
+} else if (trouve) {
+    // join(" ") colle les colonnes avec un espace entre elles : "1 3 0 2".
+    console.log("SOLUTION " + colonneDe.join(" "));
+} else {
+    console.log("AUCUNE_SOLUTION");
+}
+console.log("NOEUDS " + noeuds);
+
+// Le temps part sur la sortie d'erreur, pour ne pas gêner la comparaison.
+// toFixed(3) garde 3 chiffres après la virgule, comme en C.
+console.error("TEMPS_MS " + duree.toFixed(3));
