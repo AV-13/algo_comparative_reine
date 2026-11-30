@@ -20,6 +20,10 @@
 
 "use strict";
 
+// Chronomètre en millisecondes. On le prend dans le module perf_hooks :
+// avant Node 16, performance n'existe pas tout seul (erreur "performance is not defined").
+const { performance } = require("perf_hooks");
+
 // Plus grand N accepté (le même qu'en C).
 const N_MAX = 1000;
 
