@@ -1,0 +1,26 @@
+# Binaires C
+*.o
+*.out
+*.exe
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+
+# Éditeurs / système
+.idea/
+.vscode/
+.DS_Store
+
+# Programmes compilés
+c/reines
+c/vide
+c/exemple
+c/lanceur_memoire
+
+# Données générées pour l'exemple du kit (python3 exemple/generer.py <n> 42 ...)
+exemple/donnees/n[0-9]*.txt

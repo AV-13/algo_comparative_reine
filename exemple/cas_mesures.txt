@@ -1,0 +1,4 @@
+# Créez d'abord ces fichiers avec exemple/generer.py (voir README.md)
+somme exemple/donnees/n10000.txt
+somme exemple/donnees/n100000.txt
+somme exemple/donnees/n1000000.txt

@@ -1,0 +1,12 @@
+# Un cas par ligne : <algorithme> <fichier>
+# Cas nominaux
+somme exemple/donnees/petit.txt
+somme exemple/donnees/fin_windows.txt
+# Cas limites
+somme exemple/donnees/zero_valeur.txt
+# Entrées invalides (les deux versions doivent s'arrêter avec le code 1)
+somme exemple/donnees/vide.txt
+somme exemple/donnees/invalide_lettre.txt
+somme exemple/donnees/invalide_manque.txt
+somme exemple/donnees/fichier_inexistant.txt
+inconnu exemple/donnees/petit.txt
