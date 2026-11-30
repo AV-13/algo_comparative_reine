@@ -1,16 +1,17 @@
-# Makefile du kit
+# Makefile du kit, avec une règle en plus pour notre programme "reines"
 #
-# Tapez "make" dans le dossier c/ pour compiler le programme d'exemple
-# et le lanceur de mesure de la mémoire.
-# Tapez "make clean" pour supprimer le programme compilé.
-#
-# Pour votre projet, copiez la règle "exemple" et remplacez
-# "exemple" par le nom de votre fichier.
+# Tapez "make" dans le dossier c/ pour compiler notre programme (reines),
+# le programme d'exemple du kit et le lanceur de mesure de la mémoire.
+# Tapez "make clean" pour supprimer les programmes compilés.
 
 CC = gcc
 CFLAGS = -std=c11 -O2 -Wall -Wextra
 
-tout: exemple lanceur_memoire
+tout: reines exemple lanceur_memoire
+
+# Notre programme. Il utilise les fonctions du kit (commun.c).
+reines: reines.c commun.c commun.h
+	$(CC) $(CFLAGS) -o reines reines.c commun.c
 
 exemple: exemple.c commun.c commun.h
 	$(CC) $(CFLAGS) -o exemple exemple.c commun.c
@@ -21,4 +22,4 @@ lanceur_memoire: lanceur_memoire.c
 	$(CC) $(CFLAGS) -o lanceur_memoire lanceur_memoire.c
 
 clean:
-	rm -f exemple exemple.exe lanceur_memoire
+	rm -f reines reines.exe exemple exemple.exe lanceur_memoire

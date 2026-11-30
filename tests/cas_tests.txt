@@ -1,0 +1,19 @@
+# Cas de test du sujet D (N reines), pour scripts/comparer.py
+#
+# Un cas par ligne : <algorithme> <N> [tout]
+# Le programme C et le programme JavaScript reçoivent ces arguments.
+# Ils doivent afficher la même chose et finir avec le même code de sortie.
+#
+# Lancement (depuis le dossier principal du projet) :
+#   python3 scripts/comparer.py --cmd1 "c/reines" --cmd2 "node javascript/reines.js" --cas tests/cas_tests.txt
+
+# Étape 1 : les mauvaises entrées (erreur et code de sortie 1)
+naif 0
+naif -3
+naif abc
+naif 8.5
+naif 8abc
+naif 8 tous
+naif 1001
+naif
+inconnu 8
