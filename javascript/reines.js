@@ -1,14 +1,16 @@
 /*
- * reines.js - Placement de caméras (problème des N reines) - V0
+ * reines.js - Placement de caméras (problème des N reines)
  *
  * On pose N caméras sur un parking de N x N places, une par ligne.
  * Deux caméras ne doivent jamais être sur la même colonne ni sur la même
- * diagonale. Cette V0 contient une seule approche : le backtracking naïf
- * (fiche E1 du sujet). C'est le même programme que c/reines.c.
+ * diagonale. Deux approches sont codées :
+ *     naif       backtracking naïf (fiche E1 du sujet)
+ *     tableaux   backtracking avec tableaux d'occupation (fiche E2)
+ * C'est le même programme que c/reines.c.
  *
  * Utilisation :
- *     node javascript/reines.js naif <N>          cherche un placement
- *     node javascript/reines.js naif <N> tout     compte tous les placements
+ *     node javascript/reines.js <algorithme> <N>          cherche un placement
+ *     node javascript/reines.js <algorithme> <N> tout     compte tous les placements
  *
  * Ce que le programme affiche :
  *     SOLUTION 1 3 0 2     la colonne de la caméra de chaque ligne
@@ -34,6 +36,14 @@ let noeuds = 0;             // nombre de caméras posées pendant la recherche
 let nombreSolutions = 0;    // nombre de placements complets (option tout)
 let modeTout = false;       // true si l'option "tout" est présente
 let trouve = false;         // passe à true quand un placement complet est trouvé
+
+// Les trois tableaux d'occupation (fiche E2), utilisés par placerTableaux.
+// Chaque case vaut true si la colonne ou la diagonale est déjà prise, false sinon.
+// Ils sont remplis de false plus bas, une fois N connu.
+// Un parking de N lignes a 2N - 1 diagonales dans chaque sens.
+const colonneOccupee = [];
+const diag1Occupee = [];    // diagonales qui montent vers la droite
+const diag2Occupee = [];    // diagonales qui descendent vers la droite
 
 // Affiche "ERREUR ..." sur la sortie d'erreur et arrête le programme avec le code 1.
 // (En C, cette fonction est fournie par le kit.)
@@ -68,7 +78,7 @@ function attaquee(ligne, colonne) {
 // ligne suivante. Quand plus aucune colonne ne convient, la fonction se
 // termine : la ligne du dessus essaie alors sa colonne suivante.
 // C'est le retour arrière (backtracking).
-function placer(ligne) {
+function placerNaif(ligne) {
     // On a dépassé la dernière ligne : les N caméras sont posées.
     if (ligne === n) {
         if (modeTout) {
@@ -84,7 +94,60 @@ function placer(ligne) {
         if (!attaquee(ligne, colonne)) {
             colonneDe[ligne] = colonne;   // on pose la caméra
             noeuds++;
-            placer(ligne + 1);            // on passe à la ligne suivante
+            placerNaif(ligne + 1);        // on passe à la ligne suivante
+
+            // On cherchait un seul placement et on l'a : on arrête tout.
+            if (trouve) {
+                return;
+            }
+        }
+    }
+}
+
+// PLACER avec tableaux d'occupation (fiche E2).
+// C'est la même recherche que placerNaif, dans le même ordre. Une seule
+// chose change : pour savoir si une case est libre, on ne repasse plus sur
+// toutes les caméras. On regarde trois cases de tableau.
+//
+// Comment reconnaître une diagonale :
+//   - sur une diagonale qui monte vers la droite, ligne + colonne ne
+//     change pas. Exemple : (2,0), (1,1) et (0,2) donnent tous 2.
+//   - sur une diagonale qui descend vers la droite, ligne - colonne ne
+//     change pas. Exemple : (0,1), (1,2) et (2,3) donnent tous -1.
+//     Un numéro de case ne peut pas être négatif : on ajoute N - 1.
+function placerTableaux(ligne) {
+    // On a dépassé la dernière ligne : les N caméras sont posées.
+    if (ligne === n) {
+        if (modeTout) {
+            nombreSolutions++;
+        } else {
+            trouve = true;
+        }
+        return;
+    }
+
+    // On essaie les colonnes de gauche à droite, comme le demande le sujet.
+    for (let colonne = 0; colonne < n; colonne++) {
+        const d1 = ligne + colonne;           // numéro de la diagonale qui monte
+        const d2 = ligne - colonne + n - 1;   // numéro de la diagonale qui descend
+
+        // La case est libre si sa colonne et ses deux diagonales sont libres.
+        if (!colonneOccupee[colonne] && !diag1Occupee[d1] && !diag2Occupee[d2]) {
+            colonneDe[ligne] = colonne;       // on pose la caméra
+            noeuds++;
+
+            // On note que la colonne et les deux diagonales sont prises.
+            colonneOccupee[colonne] = true;
+            diag1Occupee[d1] = true;
+            diag2Occupee[d2] = true;
+
+            placerTableaux(ligne + 1);        // on passe à la ligne suivante
+
+            // On retire la caméra : la colonne et les diagonales redeviennent
+            // libres. Sans cela, les essais suivants les croiraient prises.
+            colonneOccupee[colonne] = false;
+            diag1Occupee[d1] = false;
+            diag2Occupee[d2] = false;
 
             // On cherchait un seul placement et on l'a : on arrête tout.
             if (trouve) {
@@ -138,7 +201,12 @@ if (args.length !== 2 && args.length !== 3) {
     erreur("utilisation : reines <algorithme> <N> [tout]");
 }
 
-if (args[0] !== "naif") {
+let avecTableaux = false;   // false = algorithme naif, true = algorithme tableaux
+if (args[0] === "naif") {
+    avecTableaux = false;
+} else if (args[0] === "tableaux") {
+    avecTableaux = true;
+} else {
     erreur("algorithme inconnu : " + args[0]);
 }
 
@@ -152,12 +220,26 @@ if (args.length === 3) {
     modeTout = true;
 }
 
+// On remplit les tableaux d'occupation de false : tout est libre au départ.
+// (En C, c'est automatique : les tableaux commencent remplis de 0.)
+for (let i = 0; i < n; i++) {
+    colonneOccupee[i] = false;
+}
+for (let i = 0; i < 2 * n - 1; i++) {
+    diag1Occupee[i] = false;
+    diag2Occupee[i] = false;
+}
+
 // ---- 2. Lancer l'algorithme, en le chronométrant ----
 
 // Le chronomètre n'entoure que l'algorithme : ni la lecture des
 // arguments, ni l'affichage. performance.now() donne l'heure en millisecondes.
 const debut = performance.now();
-placer(0);
+if (avecTableaux) {
+    placerTableaux(0);
+} else {
+    placerNaif(0);
+}
 const duree = performance.now() - debut;
 
 // ---- 3. Afficher le résultat ----
