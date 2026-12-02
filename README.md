@@ -25,7 +25,7 @@ de savoir si une case est libre change, et `tableaux` est plus rapide.
 | 2 | Backtracking naïf en C | validée |
 | 3 | Backtracking naïf en JavaScript | validée |
 | 4 | Backtracking avec tableaux d'occupation | validée |
-| 5 | Les tests | à faire |
+| 5 | Les tests | validée |
 | 6 | Les mesures | à faire |
 | 8 | L'optimisation | à faire |
 | 9 | Le rapport | à faire |
@@ -108,4 +108,4 @@ python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node
 
 Le script lance les deux commandes sur chaque ligne du fichier de cas et
 vérifie qu'elles affichent exactement la même chose.
-Résultats attendus : `36 cas identiques sur 36`, puis `25 cas identiques sur 25` deux fois.
+Résultats attendus : `47 cas identiques sur 47`, puis `25 cas identiques sur 25` deux fois.
