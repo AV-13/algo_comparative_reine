@@ -1,14 +1,15 @@
 /*
- * reines.c - Placement de caméras (problème des N reines) - V0
+ * reines.c - Placement de caméras (problème des N reines)
  *
  * On pose N caméras sur un parking de N x N places, une par ligne.
  * Deux caméras ne doivent jamais être sur la même colonne ni sur la même
- * diagonale. Cette V0 contient une seule approche : le backtracking naïf
- * (fiche E1 du sujet).
+ * diagonale. Deux approches sont codées :
+ *     naif       backtracking naïf (fiche E1 du sujet)
+ *     tableaux   backtracking avec tableaux d'occupation (fiche E2)
  *
  * Utilisation :
- *     ./reines naif <N>          cherche un placement
- *     ./reines naif <N> tout     compte tous les placements
+ *     ./reines <algorithme> <N>          cherche un placement
+ *     ./reines <algorithme> <N> tout     compte tous les placements
  *
  * Ce que le programme affiche :
  *     SOLUTION 1 3 0 2     la colonne de la caméra de chaque ligne
@@ -36,6 +37,14 @@ long noeuds = 0;             /* nombre de caméras posées pendant la recherche 
 long nombre_solutions = 0;   /* nombre de placements complets (option tout) */
 int mode_tout = 0;           /* 1 si l'option "tout" est présente, 0 sinon */
 int trouve = 0;              /* passe à 1 quand un placement complet est trouvé */
+
+/* Les trois tableaux d'occupation (fiche E2), utilisés par placer_tableaux.
+   Chaque case vaut 1 si la colonne ou la diagonale est déjà prise, 0 sinon.
+   En C, un tableau déclaré ici est rempli de 0 au démarrage du programme.
+   Un parking de N lignes a 2N - 1 diagonales dans chaque sens. */
+int colonne_occupee[N_MAX];
+int diag1_occupee[2 * N_MAX];   /* diagonales qui montent vers la droite */
+int diag2_occupee[2 * N_MAX];   /* diagonales qui descendent vers la droite */
 
 /*
  * ATTAQUEE (fiche E1).
@@ -68,7 +77,7 @@ int attaquee(int ligne, int colonne)
  * termine : la ligne du dessus essaie alors sa colonne suivante.
  * C'est le retour arrière (backtracking).
  */
-void placer(int ligne)
+void placer_naif(int ligne)
 {
     /* On a dépassé la dernière ligne : les N caméras sont posées. */
     if (ligne == n) {
@@ -85,7 +94,63 @@ void placer(int ligne)
         if (attaquee(ligne, colonne) == 0) {
             colonne_de[ligne] = colonne;   /* on pose la caméra */
             noeuds++;
-            placer(ligne + 1);             /* on passe à la ligne suivante */
+            placer_naif(ligne + 1);        /* on passe à la ligne suivante */
+
+            /* On cherchait un seul placement et on l'a : on arrête tout. */
+            if (trouve == 1) {
+                return;
+            }
+        }
+    }
+}
+
+/*
+ * PLACER avec tableaux d'occupation (fiche E2).
+ * C'est la même recherche que placer_naif, dans le même ordre. Une seule
+ * chose change : pour savoir si une case est libre, on ne repasse plus sur
+ * toutes les caméras. On regarde trois cases de tableau.
+ *
+ * Comment reconnaître une diagonale :
+ *   - sur une diagonale qui monte vers la droite, ligne + colonne ne
+ *     change pas. Exemple : (2,0), (1,1) et (0,2) donnent tous 2.
+ *   - sur une diagonale qui descend vers la droite, ligne - colonne ne
+ *     change pas. Exemple : (0,1), (1,2) et (2,3) donnent tous -1.
+ *     Un numéro de case ne peut pas être négatif : on ajoute N - 1.
+ */
+void placer_tableaux(int ligne)
+{
+    /* On a dépassé la dernière ligne : les N caméras sont posées. */
+    if (ligne == n) {
+        if (mode_tout == 1) {
+            nombre_solutions++;
+        } else {
+            trouve = 1;
+        }
+        return;
+    }
+
+    /* On essaie les colonnes de gauche à droite, comme le demande le sujet. */
+    for (int colonne = 0; colonne < n; colonne++) {
+        int d1 = ligne + colonne;           /* numéro de la diagonale qui monte */
+        int d2 = ligne - colonne + n - 1;   /* numéro de la diagonale qui descend */
+
+        /* La case est libre si sa colonne et ses deux diagonales sont libres. */
+        if (colonne_occupee[colonne] == 0 && diag1_occupee[d1] == 0 && diag2_occupee[d2] == 0) {
+            colonne_de[ligne] = colonne;    /* on pose la caméra */
+            noeuds++;
+
+            /* On note que la colonne et les deux diagonales sont prises. */
+            colonne_occupee[colonne] = 1;
+            diag1_occupee[d1] = 1;
+            diag2_occupee[d2] = 1;
+
+            placer_tableaux(ligne + 1);     /* on passe à la ligne suivante */
+
+            /* On retire la caméra : la colonne et les diagonales redeviennent
+               libres. Sans cela, les essais suivants les croiraient prises. */
+            colonne_occupee[colonne] = 0;
+            diag1_occupee[d1] = 0;
+            diag2_occupee[d2] = 0;
 
             /* On cherchait un seul placement et on l'a : on arrête tout. */
             if (trouve == 1) {
@@ -149,7 +214,12 @@ int main(int argc, char *argv[])
 
     /* En C, on compare deux textes avec strcmp, pas avec ==.
        strcmp renvoie 0 quand les deux textes sont identiques. */
-    if (strcmp(argv[1], "naif") != 0) {
+    int avec_tableaux = 0;   /* 0 = algorithme naif, 1 = algorithme tableaux */
+    if (strcmp(argv[1], "naif") == 0) {
+        avec_tableaux = 0;
+    } else if (strcmp(argv[1], "tableaux") == 0) {
+        avec_tableaux = 1;
+    } else {
         erreur("algorithme inconnu : %s", argv[1]);
     }
 
@@ -168,7 +238,11 @@ int main(int argc, char *argv[])
     /* Le chronomètre n'entoure que l'algorithme : ni la lecture des
        arguments, ni l'affichage. */
     double debut = chrono_ms();
-    placer(0);
+    if (avec_tableaux == 1) {
+        placer_tableaux(0);
+    } else {
+        placer_naif(0);
+    }
     double duree = chrono_ms() - debut;
 
     /* ---- 3. Afficher le résultat ---- */
