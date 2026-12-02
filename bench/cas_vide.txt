@@ -1,0 +1,7 @@
+# Cas de mesure : programme vide (mémoire de base de chaque langage)
+#
+# Le programme vide ne lit pas ses arguments, mais le script de mesure a
+# besoin d'au moins une ligne. Le mot ci-dessous sert seulement d'étiquette
+# dans le fichier CSV.
+
+programme_vide

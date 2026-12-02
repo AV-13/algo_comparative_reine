@@ -1,0 +1,23 @@
+# Cas de mesure : chercher UN placement
+#
+# Un cas par ligne : <algorithme> <N>
+# Tailles demandées par la roadmap : N = 8, 12, 16, 20, 24, 28, 32.
+#
+# Lancement : "make mesures" depuis le dossier principal (voir README.md).
+
+naif 8
+naif 12
+naif 16
+naif 20
+naif 24
+naif 28
+naif 32
+
+tableaux 8
+tableaux 12
+tableaux 16
+tableaux 20
+tableaux 24
+tableaux 28
+tableaux 32
+

@@ -18,6 +18,7 @@ node_modules/
 
 # Programmes compilés
 c/reines
+c/vide
 c/exemple
 c/lanceur_memoire
 

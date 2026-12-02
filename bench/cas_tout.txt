@@ -1,0 +1,31 @@
+# Cas de mesure : compter TOUS les placements (option tout)
+#
+# Un cas par ligne : <algorithme> <N> tout
+# Tailles demandées par la roadmap : N de 4 à 14.
+#
+# Lancement : "make mesures" depuis le dossier principal (voir README.md).
+
+naif 4 tout
+naif 5 tout
+naif 6 tout
+naif 7 tout
+naif 8 tout
+naif 9 tout
+naif 10 tout
+naif 11 tout
+naif 12 tout
+naif 13 tout
+naif 14 tout
+
+tableaux 4 tout
+tableaux 5 tout
+tableaux 6 tout
+tableaux 7 tout
+tableaux 8 tout
+tableaux 9 tout
+tableaux 10 tout
+tableaux 11 tout
+tableaux 12 tout
+tableaux 13 tout
+tableaux 14 tout
+
