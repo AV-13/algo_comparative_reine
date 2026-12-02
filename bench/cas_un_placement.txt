@@ -21,3 +21,10 @@ tableaux 24
 tableaux 28
 tableaux 32
 
+bits 8
+bits 12
+bits 16
+bits 20
+bits 24
+bits 28
+bits 32

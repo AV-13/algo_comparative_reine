@@ -29,3 +29,14 @@ tableaux 12 tout
 tableaux 13 tout
 tableaux 14 tout
 
+bits 4 tout
+bits 5 tout
+bits 6 tout
+bits 7 tout
+bits 8 tout
+bits 9 tout
+bits 10 tout
+bits 11 tout
+bits 12 tout
+bits 13 tout
+bits 14 tout

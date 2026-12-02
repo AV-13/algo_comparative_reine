@@ -37,6 +37,7 @@ N_TOUT = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 ALGORITHMES = {
     "naif":     {"nom": "naïf",     "couleur": "#257de0", "marqueur": "o"},
     "tableaux": {"nom": "tableaux", "couleur": "#f47230", "marqueur": "s"},
+    "bits":     {"nom": "bits",     "couleur": "#00b894", "marqueur": "^"},
 }
 
 GRIS = "#666666"
