@@ -1,12 +1,20 @@
-# N reines : placement de caméras (Sujet D) — V0
+# N reines : placement de caméras (Sujet D)
 
 Projet final d'algorithmie comparative. On place N caméras sur un parking de
 N × N places, une par ligne, sans que deux caméras partagent une colonne ou
 une diagonale. C'est le problème des N reines.
 
-Cette branche est une **première ébauche (V0)**. Elle contient une seule
-approche, le backtracking naïf (fiche E1), écrite en **C** et en
-**JavaScript (Node)**.
+Le même programme est écrit en **C** et en **JavaScript (Node)**, avec deux
+approches :
+
+| Nom à taper | Approche |
+|---|---|
+| `naif` | backtracking naïf (fiche E1) |
+| `tableaux` | backtracking avec tableaux d'occupation (fiche E2) |
+
+Les deux approches font la même recherche, dans le même ordre : elles
+affichent donc la même solution et le même nombre de nœuds. Seule la façon
+de savoir si une case est libre change, et `tableaux` est plus rapide.
 
 ## Avancement dans la roadmap
 
@@ -16,7 +24,7 @@ approche, le backtracking naïf (fiche E1), écrite en **C** et en
 | 1 | Le programme vide qui dit non (lecture des arguments) | validée |
 | 2 | Backtracking naïf en C | validée |
 | 3 | Backtracking naïf en JavaScript | validée |
-| 4 | Backtracking avec tableaux d'occupation | à faire |
+| 4 | Backtracking avec tableaux d'occupation | validée |
 | 5 | Les tests | à faire |
 | 6 | Les mesures | à faire |
 | 8 | L'optimisation | à faire |
@@ -28,12 +36,14 @@ approche, le backtracking naïf (fiche E1), écrite en **C** et en
 ```
 c/reines.c             le programme en C
 javascript/reines.js   le même programme en JavaScript
-tests/cas_tests.txt    les cas de test
+tests/cas_tests.txt          les cas de test, C contre JavaScript
+tests/cas_entre_algos.txt    les cas de test, naïf contre tableaux
 ```
 
 Les deux programmes ont les mêmes fonctions, dans le même ordre :
-`attaquee`, `placer`, `lire_n` (`lireN` en JavaScript), puis le programme
-principal. On peut les lire côte à côte.
+`attaquee`, `placer_naif`, `placer_tableaux`, `lire_n`, puis le programme
+principal. En JavaScript, les noms s'écrivent `placerNaif`, `placerTableaux`
+et `lireN`. On peut lire les deux fichiers côte à côte.
 
 Le reste vient du kit du professeur : `c/commun.c`, `c/commun.h`,
 `c/exemple.c`, `c/lanceur_memoire.c`, `scripts/`, `exemple/`.
@@ -60,8 +70,9 @@ Le JavaScript ne se compile pas.
 ```
 c/reines naif 8                        cherche un placement
 c/reines naif 8 tout                   compte tous les placements
+c/reines tableaux 8                    même chose avec les tableaux d'occupation
 node javascript/reines.js naif 8
-node javascript/reines.js naif 8 tout
+node javascript/reines.js tableaux 8 tout
 ```
 
 Exemple :
@@ -82,10 +93,19 @@ N est limité à 1000.
 
 ## Tester
 
+C contre JavaScript :
+
 ```
 python3 scripts/comparer.py --cmd1 "c/reines" --cmd2 "node javascript/reines.js" --cas tests/cas_tests.txt
 ```
 
-Le script lance les deux programmes sur chaque ligne de
-`tests/cas_tests.txt` et vérifie qu'ils affichent exactement la même chose.
-Résultat attendu : `Bilan : 21 cas identiques sur 21.`
+Naïf contre tableaux, en C puis en JavaScript :
+
+```
+python3 scripts/comparer.py --cmd1 "c/reines naif" --cmd2 "c/reines tableaux" --cas tests/cas_entre_algos.txt
+python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node javascript/reines.js tableaux" --cas tests/cas_entre_algos.txt
+```
+
+Le script lance les deux commandes sur chaque ligne du fichier de cas et
+vérifie qu'elles affichent exactement la même chose.
+Résultats attendus : `36 cas identiques sur 36`, puis `25 cas identiques sur 25` deux fois.
