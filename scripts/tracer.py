@@ -151,7 +151,10 @@ def tracer_temps(mesures, mode, valeurs_n, titre, fichier):
                     continue
                 if ligne["statut"] == "OK":
                     xs.append(n)
-                    ys.append(float(ligne["mediane_ms"]))
+                    # Le temps est affiché avec 3 chiffres après la virgule :
+                    # un cas très court donne 0.000, impossible à placer sur
+                    # une échelle logarithmique. On le trace à 0.001.
+                    ys.append(max(float(ligne["mediane_ms"]), 0.001))
                 else:
                     # DEPASSEMENT : pas de temps à tracer. On met une croix en
                     # haut du graphique, à la limite de 60 secondes.
