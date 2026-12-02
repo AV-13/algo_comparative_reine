@@ -7,46 +7,60 @@
 # Lancement (depuis le dossier principal du projet) :
 #   python3 scripts/comparer.py --cmd1 "c/reines" --cmd2 "node javascript/reines.js" --cas tests/cas_tests.txt
 
-# Étape 1 : les mauvaises entrées (erreur et code de sortie 1)
+# ---- Cas normaux : chercher un placement ----
+naif 4
+naif 5
+naif 6
+naif 8
+naif 12
+tableaux 4
+tableaux 5
+tableaux 6
+tableaux 8
+tableaux 12
+
+# ---- Cas normaux : compter tous les placements ----
+naif 4 tout
+naif 5 tout
+naif 6 tout
+naif 8 tout
+tableaux 4 tout
+tableaux 5 tout
+tableaux 6 tout
+tableaux 8 tout
+
+# ---- Cas limites : les plus petits parkings ----
+# N = 1 a une solution, N = 2 et N = 3 n'en ont aucune.
+naif 1
+naif 2
+naif 3
+naif 1 tout
+naif 2 tout
+naif 3 tout
+tableaux 1
+tableaux 2
+tableaux 3
+tableaux 1 tout
+tableaux 2 tout
+tableaux 3 tout
+
+# ---- Entrées invalides : N n'est pas un entier supérieur ou égal à 1 ----
 naif 0
 naif -3
 naif abc
 naif 8.5
 naif 8abc
-naif 8 tous
 naif 1001
-naif
-inconnu 8
-
-# Étape 3 : chercher un placement
-naif 1
-naif 2
-naif 3
-naif 4
-naif 8
-
-# Étape 3 : compter tous les placements (option tout)
-naif 1 tout
-naif 2 tout
-naif 3 tout
-naif 4 tout
-naif 5 tout
-naif 6 tout
-naif 8 tout
-
-# Étape 4 : les mêmes cas avec les tableaux d'occupation
-tableaux 1
-tableaux 2
-tableaux 3
-tableaux 4
-tableaux 8
-tableaux 1 tout
-tableaux 2 tout
-tableaux 3 tout
-tableaux 4 tout
-tableaux 5 tout
-tableaux 6 tout
-tableaux 8 tout
 tableaux 0
+tableaux -3
 tableaux abc
+tableaux 8.5
+tableaux 8abc
+tableaux 1001
+
+# ---- Entrées invalides : mauvaise option, mauvais algorithme, argument manquant ----
+naif 8 tous
 tableaux 8 tous
+naif
+tableaux
+inconnu 8
