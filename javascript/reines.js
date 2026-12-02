@@ -3,9 +3,10 @@
  *
  * On pose N caméras sur un parking de N x N places, une par ligne.
  * Deux caméras ne doivent jamais être sur la même colonne ni sur la même
- * diagonale. Deux approches sont codées :
+ * diagonale. Trois approches sont codées :
  *     naif       backtracking naïf (fiche E1 du sujet)
  *     tableaux   backtracking avec tableaux d'occupation (fiche E2)
+ *     bits       backtracking avec masques de bits (l'optimisation)
  * C'est le même programme que c/reines.c.
  *
  * Utilisation :
@@ -28,6 +29,10 @@ const { performance } = require("perf_hooks");
 
 // Plus grand N accepté (le même qu'en C).
 const N_MAX = 1000;
+
+// Plus grand N accepté par l'algorithme bits : JavaScript fait ses
+// opérations sur les bits avec des entiers de 32 bits (comme en C).
+const N_MAX_BITS = 32;
 
 // Les variables ci-dessous sont visibles par toutes les fonctions du fichier.
 let n;                      // taille du parking : N lignes et N colonnes
@@ -157,6 +162,70 @@ function placerTableaux(ligne) {
     }
 }
 
+// PLACER avec masques de bits (l'optimisation).
+// C'est encore la même recherche, dans le même ordre. On remplace les trois
+// tableaux d'occupation par trois nombres entiers, appelés masques.
+//
+// Un entier est stocké comme une suite de bits (des 0 et des 1). On se sert
+// de chaque bit comme d'une case de tableau : le bit numéro 3 vaut 1 si la
+// colonne 3 est interdite. Il y a 32 bits, d'où la limite N <= 32.
+//
+// Les trois masques décrivent la ligne où on se trouve :
+//     colonnes   colonnes déjà prises par une caméra
+//     diag1      colonnes interdites par une diagonale qui monte vers la droite
+//     diag2      colonnes interdites par une diagonale qui descend vers la droite
+//
+// Les opérations sur les bits utilisées ici :
+//     1 << c     le nombre dont seul le bit c vaut 1
+//     a | b      "ou" : les bits qui valent 1 dans a ou dans b
+//     a & b      "et" : les bits qui valent 1 dans a et dans b
+//     a >>> 1    décale tous les bits d'un cran : le bit 5 devient le bit 4
+//     a << 1     décale dans l'autre sens : le bit 5 devient le bit 6
+// En JavaScript il faut écrire >>> et non >> : avec >>, le bit 31 serait
+// recopié au lieu de laisser un 0, et le calcul serait faux pour N = 32.
+// (En C, le type unsigned int règle ce problème.)
+//
+// Pourquoi décaler : une diagonale qui monte vers la droite interdit la
+// colonne c sur cette ligne, puis la colonne c - 1 sur la ligne suivante.
+// Décaler diag1 d'un cran donne donc le masque de la ligne suivante.
+// Pour diag2, c'est la colonne c + 1 : on décale dans l'autre sens.
+//
+// Il n'y a rien à remettre à zéro après l'appel : les masques sont des
+// paramètres, chaque appel de la fonction a les siens.
+function placerBits(ligne, colonnes, diag1, diag2) {
+    // On a dépassé la dernière ligne : les N caméras sont posées.
+    if (ligne === n) {
+        if (modeTout) {
+            nombreSolutions++;
+        } else {
+            trouve = true;
+        }
+        return;
+    }
+
+    // Toutes les colonnes interdites sur cette ligne, en un seul nombre.
+    const interdites = colonnes | diag1 | diag2;
+
+    // On essaie les colonnes de gauche à droite, comme le demande le sujet.
+    for (let colonne = 0; colonne < n; colonne++) {
+        const bit = 1 << colonne;         // le bit de cette colonne
+
+        // La case est libre si son bit vaut 0 dans le masque des interdites.
+        if ((interdites & bit) === 0) {
+            colonneDe[ligne] = colonne;   // on pose la caméra
+            noeuds++;
+
+            // On passe à la ligne suivante, avec les masques mis à jour.
+            placerBits(ligne + 1, colonnes | bit, (diag1 | bit) >>> 1, (diag2 | bit) << 1);
+
+            // On cherchait un seul placement et on l'a : on arrête tout.
+            if (trouve) {
+                return;
+            }
+        }
+    }
+}
+
 // Transforme le texte tapé par l'utilisateur en nombre entier.
 // Si le texte n'est pas un entier entre 1 et N_MAX, on affiche une erreur
 // et le programme s'arrête.
@@ -201,16 +270,23 @@ if (args.length !== 2 && args.length !== 3) {
     erreur("utilisation : reines <algorithme> <N> [tout]");
 }
 
-let avecTableaux = false;   // false = algorithme naif, true = algorithme tableaux
+let algorithme = 0;   // 1 = naif, 2 = tableaux, 3 = bits
 if (args[0] === "naif") {
-    avecTableaux = false;
+    algorithme = 1;
 } else if (args[0] === "tableaux") {
-    avecTableaux = true;
+    algorithme = 2;
+} else if (args[0] === "bits") {
+    algorithme = 3;
 } else {
     erreur("algorithme inconnu : " + args[0]);
 }
 
 n = lireN(args[1]);
+
+// L'algorithme bits range les colonnes dans les 32 bits d'un entier.
+if (algorithme === 3 && n > N_MAX_BITS) {
+    erreur("l'algorithme bits accepte N jusqu'a " + N_MAX_BITS);
+}
 
 // S'il y a un troisième argument, ce doit être "tout".
 if (args.length === 3) {
@@ -235,10 +311,13 @@ for (let i = 0; i < 2 * n - 1; i++) {
 // Le chronomètre n'entoure que l'algorithme : ni la lecture des
 // arguments, ni l'affichage. performance.now() donne l'heure en millisecondes.
 const debut = performance.now();
-if (avecTableaux) {
+if (algorithme === 1) {
+    placerNaif(0);
+} else if (algorithme === 2) {
     placerTableaux(0);
 } else {
-    placerNaif(0);
+    // Au départ rien n'est interdit : les trois masques valent 0.
+    placerBits(0, 0, 0, 0);
 }
 const duree = performance.now() - debut;
 
