@@ -3,9 +3,10 @@
  *
  * On pose N caméras sur un parking de N x N places, une par ligne.
  * Deux caméras ne doivent jamais être sur la même colonne ni sur la même
- * diagonale. Deux approches sont codées :
+ * diagonale. Trois approches sont codées :
  *     naif       backtracking naïf (fiche E1 du sujet)
  *     tableaux   backtracking avec tableaux d'occupation (fiche E2)
+ *     bits       backtracking avec masques de bits (l'optimisation)
  *
  * Utilisation :
  *     ./reines <algorithme> <N>          cherche un placement
@@ -29,6 +30,9 @@
 
 /* Plus grand N accepté : c'est la taille du tableau colonne_de. */
 #define N_MAX 1000
+
+/* Plus grand N accepté par l'algorithme bits : un unsigned int a 32 bits. */
+#define N_MAX_BITS 32
 
 /* Les variables ci-dessous sont visibles par toutes les fonctions du fichier. */
 int n;                       /* taille du parking : N lignes et N colonnes */
@@ -161,6 +165,70 @@ void placer_tableaux(int ligne)
 }
 
 /*
+ * PLACER avec masques de bits (l'optimisation).
+ * C'est encore la même recherche, dans le même ordre. On remplace les trois
+ * tableaux d'occupation par trois nombres entiers, appelés masques.
+ *
+ * Un entier est stocké comme une suite de bits (des 0 et des 1). On se sert
+ * de chaque bit comme d'une case de tableau : le bit numéro 3 vaut 1 si la
+ * colonne 3 est interdite. Un unsigned int a 32 bits, d'où la limite N <= 32.
+ *
+ * Les trois masques décrivent la ligne où on se trouve :
+ *     colonnes   colonnes déjà prises par une caméra
+ *     diag1      colonnes interdites par une diagonale qui monte vers la droite
+ *     diag2      colonnes interdites par une diagonale qui descend vers la droite
+ *
+ * Les opérations sur les bits utilisées ici :
+ *     1u << c    le nombre dont seul le bit c vaut 1 (1u = le nombre 1, sans signe)
+ *     a | b      "ou" : les bits qui valent 1 dans a ou dans b
+ *     a & b      "et" : les bits qui valent 1 dans a et dans b
+ *     a >> 1     décale tous les bits d'un cran : le bit 5 devient le bit 4
+ *     a << 1     décale dans l'autre sens : le bit 5 devient le bit 6
+ *
+ * Pourquoi décaler : une diagonale qui monte vers la droite interdit la
+ * colonne c sur cette ligne, puis la colonne c - 1 sur la ligne suivante.
+ * Décaler diag1 d'un cran donne donc le masque de la ligne suivante.
+ * Pour diag2, c'est la colonne c + 1 : on décale dans l'autre sens.
+ *
+ * Il n'y a rien à remettre à zéro après l'appel : les masques sont des
+ * paramètres, chaque appel de la fonction a les siens.
+ */
+void placer_bits(int ligne, unsigned int colonnes, unsigned int diag1, unsigned int diag2)
+{
+    /* On a dépassé la dernière ligne : les N caméras sont posées. */
+    if (ligne == n) {
+        if (mode_tout == 1) {
+            nombre_solutions++;
+        } else {
+            trouve = 1;
+        }
+        return;
+    }
+
+    /* Toutes les colonnes interdites sur cette ligne, en un seul nombre. */
+    unsigned int interdites = colonnes | diag1 | diag2;
+
+    /* On essaie les colonnes de gauche à droite, comme le demande le sujet. */
+    for (int colonne = 0; colonne < n; colonne++) {
+        unsigned int bit = 1u << colonne;   /* le bit de cette colonne */
+
+        /* La case est libre si son bit vaut 0 dans le masque des interdites. */
+        if ((interdites & bit) == 0) {
+            colonne_de[ligne] = colonne;    /* on pose la caméra */
+            noeuds++;
+
+            /* On passe à la ligne suivante, avec les masques mis à jour. */
+            placer_bits(ligne + 1, colonnes | bit, (diag1 | bit) >> 1, (diag2 | bit) << 1);
+
+            /* On cherchait un seul placement et on l'a : on arrête tout. */
+            if (trouve == 1) {
+                return;
+            }
+        }
+    }
+}
+
+/*
  * Transforme le texte tapé par l'utilisateur en nombre entier.
  * Si le texte n'est pas un entier entre 1 et N_MAX, on affiche une erreur
  * et le programme s'arrête (c'est la fonction erreur du kit qui l'arrête).
@@ -214,16 +282,23 @@ int main(int argc, char *argv[])
 
     /* En C, on compare deux textes avec strcmp, pas avec ==.
        strcmp renvoie 0 quand les deux textes sont identiques. */
-    int avec_tableaux = 0;   /* 0 = algorithme naif, 1 = algorithme tableaux */
+    int algorithme = 0;   /* 1 = naif, 2 = tableaux, 3 = bits */
     if (strcmp(argv[1], "naif") == 0) {
-        avec_tableaux = 0;
+        algorithme = 1;
     } else if (strcmp(argv[1], "tableaux") == 0) {
-        avec_tableaux = 1;
+        algorithme = 2;
+    } else if (strcmp(argv[1], "bits") == 0) {
+        algorithme = 3;
     } else {
         erreur("algorithme inconnu : %s", argv[1]);
     }
 
     n = lire_n(argv[2]);
+
+    /* L'algorithme bits range les colonnes dans les 32 bits d'un entier. */
+    if (algorithme == 3 && n > N_MAX_BITS) {
+        erreur("l'algorithme bits accepte N jusqu'a %d", N_MAX_BITS);
+    }
 
     /* S'il y a un troisième argument, ce doit être "tout". */
     if (argc == 4) {
@@ -238,10 +313,13 @@ int main(int argc, char *argv[])
     /* Le chronomètre n'entoure que l'algorithme : ni la lecture des
        arguments, ni l'affichage. */
     double debut = chrono_ms();
-    if (avec_tableaux == 1) {
+    if (algorithme == 1) {
+        placer_naif(0);
+    } else if (algorithme == 2) {
         placer_tableaux(0);
     } else {
-        placer_naif(0);
+        /* Au départ rien n'est interdit : les trois masques valent 0. */
+        placer_bits(0, 0, 0, 0);
     }
     double duree = chrono_ms() - debut;
 
