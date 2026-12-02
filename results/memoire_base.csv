@@ -1,3 +1,3 @@
 langage,cas,statut,mesure,mediane_ms,min_ms,max_ms,duree_totale_mediane_ms,memoire_pic_ko,repetitions
-C,programme_vide,OK,(aucun TEMPS_MS affiché),,,,1.645,1184,5
-JavaScript,programme_vide,OK,(aucun TEMPS_MS affiché),,,,17.829,39800,5
+C,programme_vide,OK,(aucun TEMPS_MS affiché),,,,1.642,1184,5
+JavaScript,programme_vide,OK,(aucun TEMPS_MS affiché),,,,17.897,39812,5
