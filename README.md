@@ -26,7 +26,7 @@ de savoir si une case est libre change, et `tableaux` est plus rapide.
 | 3 | Backtracking naïf en JavaScript | validée |
 | 4 | Backtracking avec tableaux d'occupation | validée |
 | 5 | Les tests | validée |
-| 6 | Les mesures | à faire |
+| 6 | Les mesures | validée |
 | 8 | L'optimisation | à faire |
 | 9 | Le rapport | à faire |
 | 10 | L'oral | à faire |
@@ -34,10 +34,15 @@ de savoir si une case est libre change, et `tableaux` est plus rapide.
 ## Les fichiers à lire
 
 ```
-c/reines.c             le programme en C
-javascript/reines.js   le même programme en JavaScript
-tests/cas_tests.txt          les cas de test, C contre JavaScript
-tests/cas_entre_algos.txt    les cas de test, naïf contre tableaux
+c/reines.c                  le programme en C
+javascript/reines.js        le même programme en JavaScript
+tests/cas_tests.txt         les cas de test, C contre JavaScript
+tests/cas_entre_algos.txt   les cas de test, naïf contre tableaux
+bench/                      les listes des cas à mesurer
+scripts/compter_noeuds.py   relève le nombre de nœuds de chaque cas
+scripts/tracer.py           trace les graphiques
+results/                    les CSV, les graphiques et la description de la machine
+c/vide.c, javascript/vide.js   programmes vides, pour la mémoire de base
 ```
 
 Les deux programmes ont les mêmes fonctions, dans le même ordre :
@@ -46,7 +51,8 @@ principal. En JavaScript, les noms s'écrivent `placerNaif`, `placerTableaux`
 et `lireN`. On peut lire les deux fichiers côte à côte.
 
 Le reste vient du kit du professeur : `c/commun.c`, `c/commun.h`,
-`c/exemple.c`, `c/lanceur_memoire.c`, `scripts/`, `exemple/`.
+`c/exemple.c`, `c/lanceur_memoire.c`, `scripts/comparer.py`,
+`scripts/mesurer.py`, `exemple/`.
 Son mode d'emploi est dans `docs/kit_README.md`.
 
 ## Compiler
@@ -54,7 +60,7 @@ Son mode d'emploi est dans `docs/kit_README.md`.
 Depuis le dossier principal du projet :
 
 ```
-make -C c
+make
 ```
 
 Sans `make`, depuis le dossier `c/` :
@@ -109,3 +115,52 @@ python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node
 Le script lance les deux commandes sur chaque ligne du fichier de cas et
 vérifie qu'elles affichent exactement la même chose.
 Résultats attendus : `47 cas identiques sur 47`, puis `25 cas identiques sur 25` deux fois.
+
+Les trois commandes d'un coup : `make tests`.
+
+## Mesurer
+
+```
+make mesures
+make graphiques
+```
+
+`make mesures` dure environ dix minutes. Il efface les anciens CSV, puis écrit :
+
+- `results/memoire_base.csv` : mémoire d'un programme vide, en C et en Node ;
+- `results/mesures.csv` : temps et mémoire de chaque cas de `bench/` ;
+- `results/noeuds.csv` : nombre de nœuds de chaque cas.
+
+Sous Linux, pour garder toutes les mesures sur le même cœur du processeur :
+
+```
+make mesures PREFIXE="taskset -c 4"
+```
+
+`make graphiques` lit ces CSV et écrit quatre images dans `results/` :
+temps pour un placement, temps pour tous les placements, nombre de nœuds,
+mémoire. Il a besoin de matplotlib (`sudo apt install python3-matplotlib`).
+
+Un cas qui dure plus de 60 secondes est noté `DEPASSEMENT` dans le CSV :
+c'est un résultat, pas une erreur. Aucun cas ne dépasse dans les mesures fournies.
+
+La machine et les conditions des mesures fournies sont décrites dans
+`results/machine.md`.
+
+### Ce que montrent les mesures fournies
+
+Temps médian de l'algorithme, en millisecondes :
+
+| Cas | C naïf | C tableaux | JS naïf | JS tableaux |
+|---|---|---|---|---|
+| un placement, N = 28 | 440 | 169 | 874 | 347 |
+| un placement, N = 32 | 15 396 | 5 156 | 31 740 | 10 847 |
+| tous les placements, N = 14 | 2 183 | 1 113 | 3 662 | 2 086 |
+
+- `tableaux` est 2 à 3 fois plus rapide que `naif`, pour le même nombre de nœuds.
+- Le C est 1,7 à 2 fois plus rapide que le JavaScript.
+- Un placement en moins d'une seconde : tenu jusqu'à N = 28, plus à N = 32.
+- Mémoire : 1,6 Mo en C, 48 Mo avec Node, dont 39 Mo pour Node tout seul.
+
+Sans `make`, les commandes de mesure sont écrites une par une dans le
+`Makefile` principal, sous la cible `mesures`.
