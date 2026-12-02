@@ -4,17 +4,19 @@ Projet final d'algorithmie comparative. On place N caméras sur un parking de
 N × N places, une par ligne, sans que deux caméras partagent une colonne ou
 une diagonale. C'est le problème des N reines.
 
-Le même programme est écrit en **C** et en **JavaScript (Node)**, avec deux
+Le même programme est écrit en **C** et en **JavaScript (Node)**, avec trois
 approches :
 
 | Nom à taper | Approche |
 |---|---|
 | `naif` | backtracking naïf (fiche E1) |
 | `tableaux` | backtracking avec tableaux d'occupation (fiche E2) |
+| `bits` | backtracking avec masques de bits (l'optimisation, N jusqu'à 32) |
 
-Les deux approches font la même recherche, dans le même ordre : elles
+Les trois approches font la même recherche, dans le même ordre : elles
 affichent donc la même solution et le même nombre de nœuds. Seule la façon
-de savoir si une case est libre change, et `tableaux` est plus rapide.
+de savoir si une case est libre change : `tableaux` est plus rapide que
+`naif`, et `bits` est plus rapide que `tableaux`.
 
 ## Avancement dans la roadmap
 
@@ -27,7 +29,7 @@ de savoir si une case est libre change, et `tableaux` est plus rapide.
 | 4 | Backtracking avec tableaux d'occupation | validée |
 | 5 | Les tests | validée |
 | 6 | Les mesures | validée |
-| 8 | L'optimisation | à faire |
+| 8 | L'optimisation (masques de bits) | validée |
 | 9 | Le rapport | à faire |
 | 10 | L'oral | à faire |
 
@@ -37,7 +39,7 @@ de savoir si une case est libre change, et `tableaux` est plus rapide.
 c/reines.c                  le programme en C
 javascript/reines.js        le même programme en JavaScript
 tests/cas_tests.txt         les cas de test, C contre JavaScript
-tests/cas_entre_algos.txt   les cas de test, naïf contre tableaux
+tests/cas_entre_algos.txt   les cas de test, un algorithme contre un autre
 bench/                      les listes des cas à mesurer
 scripts/compter_noeuds.py   relève le nombre de nœuds de chaque cas
 scripts/tracer.py           trace les graphiques
@@ -46,9 +48,10 @@ c/vide.c, javascript/vide.js   programmes vides, pour la mémoire de base
 ```
 
 Les deux programmes ont les mêmes fonctions, dans le même ordre :
-`attaquee`, `placer_naif`, `placer_tableaux`, `lire_n`, puis le programme
-principal. En JavaScript, les noms s'écrivent `placerNaif`, `placerTableaux`
-et `lireN`. On peut lire les deux fichiers côte à côte.
+`attaquee`, `placer_naif`, `placer_tableaux`, `placer_bits`, `lire_n`, puis
+le programme principal. En JavaScript, les noms s'écrivent `placerNaif`,
+`placerTableaux`, `placerBits` et `lireN`. On peut lire les deux fichiers
+côte à côte.
 
 Le reste vient du kit du professeur : `c/commun.c`, `c/commun.h`,
 `c/exemple.c`, `c/lanceur_memoire.c`, `scripts/comparer.py`,
@@ -77,6 +80,7 @@ Le JavaScript ne se compile pas.
 c/reines naif 8                        cherche un placement
 c/reines naif 8 tout                   compte tous les placements
 c/reines tableaux 8                    même chose avec les tableaux d'occupation
+c/reines bits 8                        même chose avec les masques de bits
 node javascript/reines.js naif 8
 node javascript/reines.js tableaux 8 tout
 ```
@@ -95,7 +99,7 @@ colonne 3, ligne 2 en colonne 0, ligne 3 en colonne 2.
 
 Une mauvaise entrée (`0`, `-3`, `abc`, `8.5`, `8abc`, une option autre que
 `tout`) affiche `ERREUR ...` et le programme s'arrête avec le code 1.
-N est limité à 1000.
+N est limité à 1000, et à 32 pour `bits` (un entier a 32 bits).
 
 ## Tester
 
@@ -112,11 +116,18 @@ python3 scripts/comparer.py --cmd1 "c/reines naif" --cmd2 "c/reines tableaux" --
 python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node javascript/reines.js tableaux" --cas tests/cas_entre_algos.txt
 ```
 
+Tableaux contre bits, en C puis en JavaScript :
+
+```
+python3 scripts/comparer.py --cmd1 "c/reines tableaux" --cmd2 "c/reines bits" --cas tests/cas_entre_algos.txt
+python3 scripts/comparer.py --cmd1 "node javascript/reines.js tableaux" --cmd2 "node javascript/reines.js bits" --cas tests/cas_entre_algos.txt
+```
+
 Le script lance les deux commandes sur chaque ligne du fichier de cas et
 vérifie qu'elles affichent exactement la même chose.
-Résultats attendus : `47 cas identiques sur 47`, puis `25 cas identiques sur 25` deux fois.
+Résultats attendus : `72 cas identiques sur 72`, puis `25 cas identiques sur 25` quatre fois.
 
-Les trois commandes d'un coup : `make tests`.
+Les cinq commandes d'un coup : `make tests`.
 
 ## Mesurer
 
@@ -151,16 +162,32 @@ La machine et les conditions des mesures fournies sont décrites dans
 
 Temps médian de l'algorithme, en millisecondes :
 
-| Cas | C naïf | C tableaux | JS naïf | JS tableaux |
-|---|---|---|---|---|
-| un placement, N = 28 | 440 | 169 | 874 | 347 |
-| un placement, N = 32 | 15 396 | 5 156 | 31 740 | 10 847 |
-| tous les placements, N = 14 | 2 183 | 1 113 | 3 662 | 2 086 |
+| Cas | C naïf | C tableaux | C bits | JS naïf | JS tableaux | JS bits |
+|---|---|---|---|---|---|---|
+| un placement, N = 28 | 440 | 172 | 66 | 876 | 348 | 157 |
+| un placement, N = 32 | 15 452 | 5 221 | 2 110 | 31 845 | 10 951 | 4 840 |
+| tous les placements, N = 14 | 2 168 | 1 107 | 436 | 3 654 | 2 080 | 829 |
 
 - `tableaux` est 2 à 3 fois plus rapide que `naif`, pour le même nombre de nœuds.
-- Le C est 1,7 à 2 fois plus rapide que le JavaScript.
-- Un placement en moins d'une seconde : tenu jusqu'à N = 28, plus à N = 32.
+- Le C est 1,7 à 2,4 fois plus rapide que le JavaScript.
+- Un placement en moins d'une seconde : tenu jusqu'à N = 28, plus à N = 32,
+  quelle que soit l'approche.
 - Mémoire : 1,6 Mo en C, 48 Mo avec Node, dont 39 Mo pour Node tout seul.
+
+### L'optimisation : les masques de bits (étape 8)
+
+`bits` remplace les trois tableaux d'occupation par trois nombres entiers.
+Chaque bit d'un entier joue le rôle d'une case de tableau. La recherche ne
+change pas : même solution, même nombre de nœuds, tous les tests passent.
+
+Gain mesuré de `bits` par rapport à `tableaux`, dans la même série de mesures :
+
+| Cas | C | JavaScript |
+|---|---|---|
+| tous les placements, N = 14 | 1 107 → 436 ms, 2,5 fois plus rapide | 2 080 → 829 ms, 2,5 fois plus rapide |
+| un placement, N = 32 | 5 221 → 2 110 ms, 2,5 fois plus rapide | 10 951 → 4 840 ms, 2,3 fois plus rapide |
+
+Le prix à payer : `bits` ne marche que jusqu'à N = 32.
 
 Sans `make`, les commandes de mesure sont écrites une par une dans le
 `Makefile` principal, sous la cible `mesures`.
