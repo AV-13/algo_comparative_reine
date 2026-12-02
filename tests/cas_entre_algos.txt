@@ -2,11 +2,12 @@
 #
 # Un cas par ligne : <N> [tout]
 # Ici l'algorithme n'est pas dans le fichier : il est dans la commande.
-# Les deux algorithmes doivent afficher exactement la même chose.
+# Les deux algorithmes comparés doivent afficher exactement la même chose.
 #
 # Lancement (depuis le dossier principal du projet) :
 #   python3 scripts/comparer.py --cmd1 "c/reines naif" --cmd2 "c/reines tableaux" --cas tests/cas_entre_algos.txt
 #   python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node javascript/reines.js tableaux" --cas tests/cas_entre_algos.txt
+# Même chose avec "tableaux" et "bits" pour vérifier l'algorithme bits.
 
 # Chercher un placement
 1

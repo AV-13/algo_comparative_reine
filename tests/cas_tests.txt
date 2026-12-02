@@ -18,6 +18,11 @@ tableaux 5
 tableaux 6
 tableaux 8
 tableaux 12
+bits 4
+bits 5
+bits 6
+bits 8
+bits 12
 
 # ---- Cas normaux : compter tous les placements ----
 naif 4 tout
@@ -28,6 +33,10 @@ tableaux 4 tout
 tableaux 5 tout
 tableaux 6 tout
 tableaux 8 tout
+bits 4 tout
+bits 5 tout
+bits 6 tout
+bits 8 tout
 
 # ---- Cas limites : les plus petits parkings ----
 # N = 1 a une solution, N = 2 et N = 3 n'en ont aucune.
@@ -43,6 +52,17 @@ tableaux 3
 tableaux 1 tout
 tableaux 2 tout
 tableaux 3 tout
+bits 1
+bits 2
+bits 3
+bits 1 tout
+bits 2 tout
+bits 3 tout
+
+# ---- Cas limites : le plus grand N de l'algorithme bits ----
+# 32 est accepté, 33 est refusé (un entier n'a que 32 bits).
+bits 32
+bits 33
 
 # ---- Entrées invalides : N n'est pas un entier supérieur ou égal à 1 ----
 naif 0
@@ -57,10 +77,18 @@ tableaux abc
 tableaux 8.5
 tableaux 8abc
 tableaux 1001
+bits 0
+bits -3
+bits abc
+bits 8.5
+bits 8abc
+bits 1001
 
 # ---- Entrées invalides : mauvaise option, mauvais algorithme, argument manquant ----
 naif 8 tous
 tableaux 8 tous
+bits 8 tous
 naif
 tableaux
+bits
 inconnu 8

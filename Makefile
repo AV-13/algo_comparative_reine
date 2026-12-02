@@ -39,6 +39,10 @@ tests: compiler
 	$(PYTHON) scripts/comparer.py --cmd1 "$(C) naif" --cmd2 "$(C) tableaux" --cas tests/cas_entre_algos.txt
 	@echo "=== 3. Naif contre tableaux, en JavaScript"
 	$(PYTHON) scripts/comparer.py --cmd1 "$(JS) naif" --cmd2 "$(JS) tableaux" --cas tests/cas_entre_algos.txt
+	@echo "=== 4. Tableaux contre bits, en C"
+	$(PYTHON) scripts/comparer.py --cmd1 "$(C) tableaux" --cmd2 "$(C) bits" --cas tests/cas_entre_algos.txt
+	@echo "=== 5. Tableaux contre bits, en JavaScript"
+	$(PYTHON) scripts/comparer.py --cmd1 "$(JS) tableaux" --cmd2 "$(JS) bits" --cas tests/cas_entre_algos.txt
 
 # --------------------------------------------------------------------
 # Mesures
