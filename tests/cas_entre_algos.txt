@@ -1,0 +1,40 @@
+# Cas pour comparer deux algorithmes entre eux, avec scripts/comparer.py
+#
+# Un cas par ligne : <N> [tout]
+# Ici l'algorithme n'est pas dans le fichier : il est dans la commande.
+# Les deux algorithmes doivent afficher exactement la même chose.
+#
+# Lancement (depuis le dossier principal du projet) :
+#   python3 scripts/comparer.py --cmd1 "c/reines naif" --cmd2 "c/reines tableaux" --cas tests/cas_entre_algos.txt
+#   python3 scripts/comparer.py --cmd1 "node javascript/reines.js naif" --cmd2 "node javascript/reines.js tableaux" --cas tests/cas_entre_algos.txt
+
+# Chercher un placement
+1
+2
+3
+4
+5
+6
+7
+8
+12
+16
+20
+
+# Compter tous les placements
+1 tout
+2 tout
+3 tout
+4 tout
+5 tout
+6 tout
+7 tout
+8 tout
+9 tout
+10 tout
+
+# Mauvaises entrées
+0
+-3
+abc
+8 tous
