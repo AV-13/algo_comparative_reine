@@ -1,9 +1,7 @@
-/*
- * vide.js - Programme vide
+/**
+ * @file Programme vide : mesure la mémoire de base de Node.
  *
- * Il ne fait rien. On le mesure pour connaître la mémoire que prend Node
- * avant même de commencer à calculer : c'est la "mémoire de base" du langage.
- * On la compare ensuite à celle de c/vide.c.
+ * C'est la mémoire prise avant tout calcul. On la compare à celle de c/vide.c.
  */
 
 "use strict";
